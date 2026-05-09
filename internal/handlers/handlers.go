@@ -6,6 +6,7 @@ import (
 	"html/template"
 	"log"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -45,8 +46,9 @@ func (h *Handler) RegisterRoutes(router *gin.Engine) {
 
 func (h *Handler) Index(c *gin.Context) {
 	addr := randomAddress(h.Config.Domains[0])
+	prefix := strings.SplitN(addr, "@", 2)[0]
 	c.HTML(http.StatusOK, "index.html", gin.H{
-		"Address":       addr,
+		"Prefix":        prefix,
 		"Domain":        h.Config.Domains[0],
 		"ExpiryMinutes": h.Config.ExpiryMinutes,
 	})

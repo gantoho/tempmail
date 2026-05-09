@@ -98,6 +98,10 @@ go mod tidy
 ```bash
 go build -o tempmail .
 ```
+或
+```bash
+$env:GOOS="windows"; $env:GOARCH="amd64"; go build -o tempmail.exe .
+```
 
 确保 25 端口可绑定：
 **Linux/macOS（非 root 用户）**：
@@ -144,7 +148,12 @@ curl -X POST http://localhost:8080/api/send-test \
   -H "Content-Type: application/json" \
   -d '{"to":"a1b2c3@localhost","from":"test@example.com","subject":"Hello","body":"Test message"}'
 ```
-
+或
+```bash
+Invoke-RestMethod -Uri "http://localhost:8080/api/send-test" `
+  -Method Post -ContentType "application/json" `
+  -Body '{"to":"14a488bdd12a@localhost","from":"test@example.com","subject":"Test","body":"Hello"}'
+```
 **方式三：SMTP 协议发送**
 ```go
 // Go 示例

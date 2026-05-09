@@ -24,15 +24,10 @@
             max-width: 560px;
             width: 100%;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
-            transition: transform 0.2s;
         }
-        .logo {
-            text-align: center;
-            margin-bottom: 8px;
-        }
+        .logo { text-align: center; margin-bottom: 8px; }
         .logo-icon {
-            width: 56px;
-            height: 56px;
+            width: 56px; height: 56px;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border-radius: 16px;
             display: inline-flex;
@@ -61,27 +56,39 @@
             color: #4a4a5a;
             margin-bottom: 8px;
         }
-        .input-group {
+        .email-box {
             display: flex;
-            gap: 8px;
-        }
-        .input-group input {
-            flex: 1;
-            padding: 14px 16px;
+            align-items: center;
             border: 2px solid #e8e8ef;
             border-radius: 12px;
-            font-size: 15px;
-            outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
-            color: #1a1a2e;
             background: #f8f9fc;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+            overflow: hidden;
         }
-        .input-group input:focus {
+        .email-box:focus-within {
             border-color: #667eea;
             box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.12);
             background: white;
         }
-        .input-group input::placeholder { color: #b0b0c0; }
+        .email-box input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px 0 14px 16px;
+            border: none;
+            font-size: 15px;
+            outline: none;
+            color: #1a1a2e;
+            background: transparent;
+        }
+        .email-box input::placeholder { color: #b0b0c0; }
+        .email-domain {
+            padding: 14px 16px 14px 0;
+            font-size: 15px;
+            color: #8e8ea0;
+            white-space: nowrap;
+            flex-shrink: 0;
+            user-select: none;
+        }
         .btn {
             padding: 14px 24px;
             border: none;
@@ -99,18 +106,11 @@
         }
         .btn-primary { background: #667eea; color: white; }
         .btn-primary:hover { background: #5a6fd6; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3); }
-        .btn-secondary {
-            background: #f0f0f5;
-            color: #4a4a5a;
-        }
+        .btn-secondary { background: #f0f0f5; color: #4a4a5a; }
         .btn-secondary:hover { background: #e5e5ee; }
         .btn-success { background: #48bb78; color: white; }
         .btn-success:hover { background: #38a169; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(72, 187, 120, 0.3); }
-        .actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 16px;
-        }
+        .actions { display: flex; gap: 10px; margin-top: 16px; }
         .actions .btn { flex: 1; }
         .footer-text {
             text-align: center;
@@ -130,12 +130,13 @@
             font-size: 14px;
             opacity: 0;
             transition: all 0.3s;
+            z-index: 999;
+            pointer-events: none;
         }
         .copied-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
         @media (max-width: 480px) {
             .card { padding: 32px 24px; }
             .actions { flex-direction: column; }
-            .input-group { flex-direction: column; }
         }
     </style>
 </head>
@@ -146,12 +147,13 @@
                 <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
             </div>
             <h1>临时邮箱</h1>
-            <p class="subtitle">输入前缀或生成随机地址，立即开始使用</p>
+            <p class="subtitle">编辑前缀或随机生成，立即开始使用</p>
         </div>
 
         <div class="label">邮箱地址</div>
-        <div class="input-group">
-            <input type="text" id="addressInput" value="{{ .Address }}" placeholder="输入前缀或完整地址" autofocus>
+        <div class="email-box">
+            <input type="text" id="prefixInput" value="{{ .Prefix }}" placeholder="输入前缀" autofocus>
+            <span class="email-domain">@{{ .Domain }}</span>
         </div>
 
         <div class="actions">
@@ -180,27 +182,26 @@
         const domain = "{{ .Domain }}";
 
         function getAddress() {
-            let addr = document.getElementById('addressInput').value.trim();
-            if (!addr) return '';
-            if (!addr.includes('@')) addr = addr + '@' + domain;
-            return addr;
+            const prefix = document.getElementById('prefixInput').value.trim();
+            if (!prefix) return '';
+            return prefix + '@' + domain;
         }
 
         function goToMailbox() {
             const addr = getAddress();
-            if (!addr) { document.getElementById('addressInput').focus(); return; }
-            document.getElementById('addressInput').value = addr;
+            if (!addr) { document.getElementById('prefixInput').focus(); return; }
             window.location.href = '/mailbox/' + encodeURIComponent(addr);
         }
 
         function randomAddress() {
             fetch('/api/new').then(r => r.json()).then(data => {
-                document.getElementById('addressInput').value = data.address;
+                const prefix = data.address.split('@')[0];
+                document.getElementById('prefixInput').value = prefix;
             });
         }
 
         function copyAddress() {
-            const addr = getAddress() || document.getElementById('addressInput').value;
+            const addr = getAddress();
             if (!addr) return;
             navigator.clipboard.writeText(addr).then(() => {
                 const toast = document.getElementById('toast');
@@ -209,7 +210,7 @@
             });
         }
 
-        document.getElementById('addressInput').addEventListener('keydown', e => {
+        document.getElementById('prefixInput').addEventListener('keydown', e => {
             if (e.key === 'Enter') goToMailbox();
         });
     </script>
