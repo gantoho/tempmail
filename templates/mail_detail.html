@@ -3,28 +3,184 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ .Email.Subject }}</title>
+    <title>{{ .Email.Subject }} - TempMail</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f4f4; }
-        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
-        h2 { color: #333; }
-        p { margin: 10px 0; }
-        strong { color: #555; }
-        hr { border: none; border-top: 1px solid #eee; margin: 20px 0; }
-        .body { line-height: 1.6; }
-        a { display: inline-block; margin-top: 20px; padding: 10px 20px; background: #6c757d; color: white; text-decoration: none; border-radius: 4px; }
-        a:hover { background: #5a6268; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 30px;
+        }
+        .header {
+            max-width: 800px;
+            margin: 0 auto 20px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 16px 24px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .back-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            background: #f0f0f5;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            text-decoration: none;
+        }
+        .back-btn:hover { background: #e5e5ee; }
+        .back-btn svg { width: 18px; height: 18px; stroke: #4a4a5a; fill: none; stroke-width: 2; }
+        .header-title { font-size: 14px; color: #8e8ea0; }
+        .card {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+        }
+        .email-header {
+            padding: 32px 32px 24px;
+            border-bottom: 1px solid #f0f0f5;
+        }
+        .email-subject {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a2e;
+            line-height: 1.4;
+            margin-bottom: 20px;
+        }
+        .meta-grid {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 8px 16px;
+            font-size: 14px;
+        }
+        .meta-label {
+            color: #b0b0c0;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .meta-value {
+            color: #4a4a5a;
+            word-break: break-all;
+        }
+        .meta-value .from-avatar {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .from-avatar .initial {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .email-body {
+            padding: 32px;
+            line-height: 1.8;
+            font-size: 15px;
+            color: #2d2d3f;
+            min-height: 200px;
+        }
+        .email-body pre {
+            background: #f8f9fc;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-size: 14px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .email-body img { max-width: 100%; border-radius: 8px; }
+        .footer {
+            max-width: 800px;
+            margin: 20px auto 0;
+            text-align: center;
+        }
+        .footer .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .btn-outline {
+            background: rgba(255,255,255,0.9);
+            color: #4a4a5a;
+            border: 2px solid #e8e8ef !important;
+        }
+        .btn-outline:hover { border-color: #667eea !important; color: #667eea; }
+        @media (max-width: 600px) {
+            body { padding: 16px; }
+            .email-header { padding: 24px 20px; }
+            .email-body { padding: 20px; }
+            .email-subject { font-size: 18px; }
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h2>{{ .Email.Subject }}</h2>
-        <p><strong>发件人：</strong>{{ .Email.From }}</p>
-        <p><strong>收件人：</strong>{{ .Email.To }}</p>
-        <p><strong>时间：</strong>{{ .Email.Date.Format "2006-01-02 15:04:05" }}</p>
-        <hr>
-        <div class="body">{{ .Email.Body }}</div>
-        <a href="/mailbox/{{ .Email.To }}">返回收件箱</a>
+    <div class="header">
+        <a href="/mailbox/{{ .Email.To }}" class="back-btn">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </a>
+        <span class="header-title">返回收件箱</span>
+    </div>
+
+    <div class="card">
+        <div class="email-header">
+            <div class="email-subject">{{ .Email.Subject }}</div>
+            <div class="meta-grid">
+                <span class="meta-label">发件人</span>
+                <span class="meta-value">
+                    <span class="from-avatar">
+                        <span class="initial">{{ printf "%.1s" .Email.From }}</span>
+                        {{ .Email.From }}
+                    </span>
+                </span>
+                <span class="meta-label">收件人</span>
+                <span class="meta-value">{{ .Email.To }}</span>
+                <span class="meta-label">时间</span>
+                <span class="meta-value">{{ .Email.Date.Format "2006-01-02 15:04:05" }}</span>
+            </div>
+        </div>
+        <div class="email-body">
+            {{ if eq .Email.BodyType "html" }}
+                {{ .Email.Body }}
+            {{ else }}
+                <pre>{{ .Email.Body }}</pre>
+            {{ end }}
+        </div>
+    </div>
+
+    <div class="footer">
+        <a href="/mailbox/{{ .Email.To }}" class="btn btn-outline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            返回收件箱
+        </a>
     </div>
 </body>
 </html>
