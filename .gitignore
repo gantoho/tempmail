@@ -1,0 +1,39 @@
+# --- 二进制文件 ---
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.out
+tempmail
+tempmail.exe
+
+# --- Go 构建缓存 ---
+*.test
+*.test.exe
+*.prof
+*.cov
+*.out
+/vendor/
+
+# --- IDE / 编辑器 ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- 运行时数据 ---
+data/
+mailboxes.json
+*.log
+
+# --- 环境配置文件 ---
+.env
+.env.local
+.env.*.local
+
+# --- 依赖缓存 ---
+go.sum
